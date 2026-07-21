@@ -1,0 +1,377 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Satyam Gold Notebook - Login</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif; }
+        body { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: linear-gradient(135deg, #71b7e6, #9b59b6); overflow: auto; }
+        .login-container, .main-content { text-align: center; background: rgba(255, 255, 255, 0.9); padding: 40px 30px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2); }
+        .login-container { width: 100%; max-width: 400px; backdrop-filter: blur(10px); }
+        .main-content { display: none; width: 100%; max-width: 500px; }
+        .login-container h1, .main-content h2 { font-weight: 600; margin-bottom: 10px; color: #333; }
+        .main-content h2 { font-size: 48px; font-weight: 700; color: transparent; background: linear-gradient(135deg, #71b7e6, #9b59b6); -webkit-background-clip: text; background-clip: text; margin-bottom: 30px; }
+        .input-group input { width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px; outline: none; }
+        .login-btn, .action-btn { width: 100%; padding: 12px; border: none; border-radius: 8px; color: white; font-size: 18px; font-weight: 600; cursor: pointer; background: linear-gradient(135deg, #8e44ad, #3498db); }
+        .button-group { display: flex; flex-direction: column; gap: 15px; }
+        .action-btn { font-size: 16px; }
+        
+        .notebook-container { display: none; width: 1800px; height: 95vh; margin: 20px 0; justify-content: center; align-items: center; box-shadow: 0 15px 40px rgba(0,0,0,0.5); position: relative; }
+        .notebook-container::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background-color: #555; transform: translateX(-50%); z-index: 10; }
+        .page { background-color: #fff; width: 50%; height: 100%; position: relative; box-shadow: inset 5px 0 15px -5px rgba(0,0,0,0.1); padding: 20px; display: flex; flex-direction: column; }
+        .page::before { content: ''; position: absolute; left: 50%; top: 60px; bottom: 20px; width: 1px; background-color: #999; transform: translateX(-50%); }
+        .date-display { position: absolute; top: 25px; left: 50%; transform: translateX(-50%); font-family: 'Courier New', Courier, monospace; font-size: 16px; font-weight: bold; color: #333; }
+        .page-header { display: flex; margin-top: 60px; border-bottom: 2px solid #333; }
+        .column-title { width: 50%; text-align: center; padding: 8px 5px; font-weight: 600; color: #c0392b; }
+        .ledger-body { flex-grow: 1; display: flex; flex-direction: column; }
+        .row { display: flex; border-bottom: 1px solid #ccc; align-items: stretch; min-height: 25px; }
+        .cell { width: 50%; position: relative; padding: 4px 10px; cursor: pointer; user-select: none; font-size: 12px; line-height: 1.4; white-space: normal; overflow: visible; word-break: break-word; }
+        .strikethrough { text-decoration: line-through; opacity: 0.6; }
+        
+        .kharch-header-cell, .kharch-spacer-cell { width: 50%; border-bottom: 1px solid #ccc; border-top: 2px solid #555; margin-top: -1px; }
+        .kharch-header-cell { font-weight: 600; font-size: 14px; color: #c0392b; text-align: center; cursor: default; padding: 4px 10px; }
+        
+        .entry-container { margin-bottom: 4px; }
+        .entry-item { display: flex; align-items: baseline; }
+        .entry-total { min-width: 55px; font-weight: 600; padding-right: 5px; }
+        .entry-details-wrapper { flex: 1; }
+        .entry-details, .entry-payment { margin-right: 4px; }
+        .entry-payment { font-size: 11px; }
+        .payment-cash { color: #2980b9; }
+        .payment-online { color: #c0392b; }
+        .entry-red-text { color: #c0392b; }
+        .entry-timestamp { font-size: 10px; color: #7f8c8d; font-style: italic; }
+        .entry-timestamp.hidden-ts { display: none; }
+
+        .serial-number { font-weight: bold; color: #000; margin-right: 5px; }
+        .maal-aavat-details { padding-left: 20px; }
+
+        .popup-backdrop { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 1000; }
+        .popup-tablet { background: #f9f9f9; width: 90%; max-width: 600px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); display: flex; flex-direction: column; }
+        .popup-header { background: #34495e; color: white; padding: 15px; font-size: 20px; text-align: center; font-weight: 500; }
+        .popup-body { padding: 20px; max-height: 70vh; overflow-y: auto; }
+        .popup-screen { display: none; }
+        .popup-screen.active { display: block; }
+        .item-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 15px; }
+        .grid-btn { padding: 20px; font-size: 16px; background: #fff; border: 1px solid #ddd; border-radius: 8px; cursor: pointer; transition: all 0.2s ease; }
+        .grid-btn:hover { background: #ecf0f1; border-color: #3498db; }
+        .input-row { display: flex; gap: 15px; margin-bottom: 15px; align-items: center; }
+        .input-row label { flex-basis: 35%; text-align: right; font-weight: 500; }
+        .input-row input, .input-row span, .input-row select { flex-grow: 1; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-family: inherit; font-size: 14px; }
+        .input-row span { background: #eee; font-weight: bold; }
+        .popup-footer { padding: 15px; background: #ecf0f1; text-align: right; display: flex; justify-content: space-between; align-items: center; }
+        .popup-btn { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        .btn-add { background: #3498db; color: white; }
+        .btn-save { background: #27ae60; color: white; }
+        .btn-cancel { background: #e74c3c; color: white; }
+        #cart-preview { margin-top:15px; padding:10px; background:#e8e8e8; border-radius:5px; min-height:50px; max-height: 120px; overflow-y: auto; font-size: 13px; line-height: 1.5; }
+        #cart-preview > div { margin-bottom: 5px; }
+
+        .total-btn { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); z-index: 20; padding: 8px 25px; font-size: 16px; font-weight: 600; cursor: pointer; border: 2px solid #34495e; background-color: #ffffff; color: #34495e; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .total-view-overlay { display: none; position: absolute; top: 50px; left: 0; width: 100%; height: calc(100% - 100px); background: rgba(255, 255, 255, 0.95); z-index: 15; justify-content: center; align-items: flex-start; padding-top: 2%; overflow-y: auto; }
+        .calculation-container { font-family: 'Courier New', Courier, monospace; font-size: 24px; font-weight: bold; color: #2c3e50; line-height: 1.8; text-align: right; width: 450px; margin-bottom: 20px; }
+        .calculation-step, .calculation-line, .calculation-result { display: flex; justify-content: space-between; padding: 5px 10px; }
+        .calculation-step .op { margin-right: 15px; }
+        .calculation-line { border-bottom: 3px solid #34495e; height: 10px; margin: 5px 0; }
+        .calculation-result { padding-bottom: 10px; }
+        .calculation-result.subtotal { border-bottom: 1px solid #7f8c8d; }
+        .calculation-result.grandtotal { border-bottom: 3px double #34495e; }
+        .calculation-step .label { font-size: 16px; font-weight: normal; color: #7f8c8d; align-self: center; margin-left: 10px; text-align: left; flex-grow: 1; }
+    </style>
+</head>
+<body>
+    <div class="login-container" id="login-panel">
+        <h1>SATYAM GOLD NOTEBOOK</h1>
+        <form id="login-form"><div class="input-group"><input type="tel" id="phone" placeholder="Phone Number" required></div><div class="input-group"><input type="password" id="password" placeholder="Password" required></div><button type="submit" class="login-btn">Login</button></form>
+    </div>
+    <div class="main-content" id="main-content">
+        <h2>NOTEBOOKS</h2>
+        <div class="button-group">
+            <button class="action-btn" id="ordinary-btn">Ordinary Notebook</button>
+            <button class="action-btn">Special Notebook</button>
+            <button class="action-btn">Search Date</button>
+        </div>
+    </div>
+    <div class="notebook-container" id="notebook-view">
+        <button class="total-btn" id="total-btn">TOTAL</button>
+        <div class="total-view-overlay" id="total-view-overlay">
+            <div class="calculation-container" id="calculation-container"></div>
+        </div>
+        <div class="page left"><div class="date-display" id="date-left"></div><div class="page-header"><div class="column-title">रोकड + नगदी बिक्री</div><div class="column-title">जमा खाते नाम</div></div><div class="ledger-body" id="left-ledger-body"></div></div>
+        <div class="page right"><div class="date-display" id="date-right"></div><div class="page-header"><div class="column-title">माल आवत खाते</div><div class="column-title">नगद नाम खाते</div></div><div class="ledger-body" id="right-ledger-body"></div></div>
+    </div>
+
+    <div class="popup-backdrop" id="entry-popup"><div class="popup-tablet"><div class="popup-header">रोकड + नगदी बिक्री</div><div class="popup-body"><div class="popup-screen active" id="screen-item-select"><div class="item-grid" id="item-grid-container"></div></div><div class="popup-screen" id="screen-subitem-select"><div class="item-grid" id="sub-item-grid-container"></div></div><div class="popup-screen" id="screen-qty-price"><h3 id="selected-item-header"></h3><div class="input-row"><label for="qty-input">मात्रा (Qty):</label><input type="number" id="qty-input"></div><div class="input-row"><label for="price-per-item-input">Price (Per Item):</label><input type="number" id="price-per-item-input"></div><div class="input-row"><label>Total Amount:</label><span id="total-amount-display">0</span></div><div class="input-row"><label for="cash-paid-input">Cash Paid:</label><input type="number" id="cash-paid-input"></div><div class="input-row"><label for="online-paid-input">Online (A/C) Paid:</label><input type="number" id="online-paid-input"></div><div id="cart-preview"></div></div></div><div class="popup-footer"><div><button class="popup-btn btn-add" id="popup-add-btn">Add Item</button></div><div><button class="popup-btn btn-cancel" id="popup-cancel-btn">Cancel</button><button class="popup-btn btn-save" id="popup-save-btn">Save</button></div></div></div></div>
+    <div class="popup-backdrop" id="jama-khate-popup"><div class="popup-tablet"><div class="popup-header">जमा खाते नाम</div><div class="popup-body"><div class="input-row"><label for="jama-name-input">नाम (Name):</label><input type="text" id="jama-name-input"></div><div class="input-row"><label for="jama-address-input">पता (Address):</label><input type="text" id="jama-address-input"></div><div class="input-row"><label for="jama-amount-input">Total Amount:</label><input type="number" id="jama-amount-input"></div><div class="input-row"><label for="jama-cash-input">Cash Paid:</label><input type="number" id="jama-cash-input"></div><div class="input-row"><label for="jama-online-input">Online (A/C) Paid:</label><input type="number" id="jama-online-input"></div></div><div class="popup-footer" style="justify-content: flex-end;"><button class="popup-btn btn-cancel" id="jama-popup-cancel-btn">Cancel</button><button class="popup-btn btn-save" id="jama-popup-save-btn">Save</button></div></div></div>
+    <div class="popup-backdrop" id="maal-aavat-popup"><div class="popup-tablet"><div class="popup-header">माल आवत खाते</div><div class="popup-body"><div class="input-row"><label for="maal-name-input">नाम (Name):</label><input type="text" id="maal-name-input"></div><div class="input-row"><label for="maal-address-input">पता (Address):</label><input type="text" id="maal-address-input"></div><div class="input-row"><label for="maal-pic-input">Pic (Pieces):</label><input type="number" id="maal-pic-input"></div><div class="input-row"><label for="maal-gr-input">Gross (GR) KG:</label><input type="number" id="maal-gr-input"></div><div class="input-row"><label for="maal-nt-input">Net (NT) KG:</label><input type="number" id="maal-nt-input"></div><div class="input-row"><label for="maal-total-input">Total KG:</label><input type="number" id="maal-total-input"></div></div><div class="popup-footer" style="justify-content: flex-end;"><button class="popup-btn btn-cancel" id="maal-popup-cancel-btn">Cancel</button><button class="popup-btn btn-save" id="maal-popup-save-btn">Save</button></div></div></div>
+    <div class="popup-backdrop" id="nagad-naam-popup"><div class="popup-tablet"><div class="popup-header">नगद नाम खाते</div><div class="popup-body"><div class="input-row"><label for="nagad-name-input">नाम (Name):</label><input type="text" id="nagad-name-input"></div><div class="input-row"><label for="nagad-address-input">पता (Address):</label><input type="text" id="nagad-address-input"></div><div class="input-row"><label for="nagad-amount-input">Total Amount:</label><input type="number" id="nagad-amount-input"></div><div class="input-row"><label for="nagad-cash-input">Cash Paid:</label><input type="number" id="nagad-cash-input"></div><div class="input-row"><label for="nagad-online-input">Online (A/C) Paid:</label><input type="number" id="nagad-online-input"></div><div class="input-row"><label for="nagad-home-input">Home Paid:</label><input type="number" id="nagad-home-input"></div><div class="input-row"><label for="nagad-item-select">Item:</label><select id="nagad-item-select"><option value="">-- चुनें (Optional) --</option><option value="आटा">आटा</option><option value="सत्तू">सत्तू</option><option value="बेसन">बेसन</option></select></div></div><div class="popup-footer" style="justify-content: flex-end;"><button class="popup-btn btn-cancel" id="nagad-popup-cancel-btn">Cancel</button><button class="popup-btn btn-save" id="nagad-popup-save-btn">Save</button></div></div></div>
+    <div class="popup-backdrop" id="nagad-kharch-popup"><div class="popup-tablet"><div class="popup-header">नगद खर्च</div><div class="popup-body"><div class="input-row"><label for="kharch-name-input">खर्च का नाम:</label><input type="text" id="kharch-name-input"></div><div class="input-row"><label for="kharch-amount-input">अमाउंट:</label><input type="number" id="kharch-amount-input"></div></div><div class="popup-footer" style="justify-content: flex-end;"><button class="popup-btn btn-cancel" id="kharch-popup-cancel-btn">Cancel</button><button class="popup-btn btn-save" id="kharch-popup-save-btn">Save</button></div></div></div>
+
+    <script>
+        const itemsData = { 'आटा': ['गोल्ड', '5kg', '10kg', '18kg'], 'सत्तू': ['थैला 200g', 'थैला 500g'], 'बेसन': ['थैला 200g', 'थैला 500g'], 'चोकर': ['चोकर'] };
+        let nextAvailableRow = { leftCol1: 0, leftCol2: 0, rightCol1: 0, rightCol2: 0, kharch: 16 };
+        let currentPopupState = { targetCell: null, item: null, subItem: null, cart: [] };
+
+        // DOM Elements
+        const loginPanel = document.getElementById('login-panel'), mainContent = document.getElementById('main-content'), notebookView = document.getElementById('notebook-view'), leftLedgerBody = document.getElementById('left-ledger-body'), rightLedgerBody = document.getElementById('right-ledger-body');
+        const entryPopup = document.getElementById('entry-popup'), qtyInput = document.getElementById('qty-input'), pricePerItemInput = document.getElementById('price-per-item-input'), totalAmountDisplay = document.getElementById('total-amount-display'), cashPaidInput = document.getElementById('cash-paid-input'), onlinePaidInput = document.getElementById('online-paid-input');
+        const jamaKhatePopup = document.getElementById('jama-khate-popup'), jamaNameInput = document.getElementById('jama-name-input'), jamaAddressInput = document.getElementById('jama-address-input'), jamaAmountInput = document.getElementById('jama-amount-input'), jamaCashInput = document.getElementById('jama-cash-input'), jamaOnlineInput = document.getElementById('jama-online-input');
+        const maalAavatPopup = document.getElementById('maal-aavat-popup'), maalNameInput = document.getElementById('maal-name-input'), maalAddressInput = document.getElementById('maal-address-input'), maalPicInput = document.getElementById('maal-pic-input'), maalGrInput = document.getElementById('maal-gr-input'), maalNtInput = document.getElementById('maal-nt-input'), maalTotalInput = document.getElementById('maal-total-input');
+        const nagadNaamPopup = document.getElementById('nagad-naam-popup'), nagadNameInput = document.getElementById('nagad-name-input'), nagadAddressInput = document.getElementById('nagad-address-input'), nagadAmountInput = document.getElementById('nagad-amount-input'), nagadCashInput = document.getElementById('nagad-cash-input'), nagadOnlineInput = document.getElementById('nagad-online-input'), nagadHomeInput = document.getElementById('nagad-home-input'), nagadItemSelect = document.getElementById('nagad-item-select');
+        const nagadKharchPopup = document.getElementById('nagad-kharch-popup'), kharchNameInput = document.getElementById('kharch-name-input'), kharchAmountInput = document.getElementById('kharch-amount-input');
+        
+        const totalBtn = document.getElementById('total-btn');
+        const totalViewOverlay = document.getElementById('total-view-overlay');
+        const calculationContainer = document.getElementById('calculation-container');
+
+        // --- Core App Logic & Setup ---
+        document.getElementById('login-form').addEventListener('submit', (e) => { e.preventDefault(); if (document.getElementById('phone').value === '9631816666' && document.getElementById('password').value === 'Satyam') { loginPanel.style.display = 'none'; mainContent.style.display = 'block'; } });
+        document.getElementById('ordinary-btn').addEventListener('click', () => { mainContent.style.display = 'none'; setupNotebook(); notebookView.style.display = 'flex'; });
+        
+        function setupNotebook() { 
+            const d = new Date(), date = `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`; 
+            document.getElementById('date-left').textContent = date; 
+            document.getElementById('date-right').textContent = date; 
+            leftLedgerBody.innerHTML = ''; rightLedgerBody.innerHTML = '';
+            generateLedgerRows(40); 
+            nextAvailableRow = { leftCol1: 0, leftCol2: 0, rightCol1: 0, rightCol2: 0, kharch: 16 }; 
+        }
+        
+        function generateLedgerRows(numRows) {
+            for (let i = 0; i < numRows; i++) {
+                const absIndex = leftLedgerBody.children.length;
+                const leftRow = document.createElement('div'); leftRow.className = 'row';
+                leftRow.appendChild(document.createElement('div')).className = 'cell';
+                leftRow.appendChild(document.createElement('div')).className = 'cell';
+                leftLedgerBody.appendChild(leftRow);
+                
+                const rightRow = document.createElement('div'); rightRow.className = 'row';
+                if (absIndex === 15) { 
+                    const spacerCell = document.createElement('div'); spacerCell.className = 'kharch-spacer-cell'; rightRow.appendChild(spacerCell);
+                    const headerCell = document.createElement('div'); headerCell.className = 'kharch-header-cell'; headerCell.textContent = 'नगद खर्च'; rightRow.appendChild(headerCell);
+                } else {
+                    rightRow.appendChild(document.createElement('div')).className = 'cell';
+                    rightRow.appendChild(document.createElement('div')).className = 'cell';
+                }
+                rightLedgerBody.appendChild(rightRow);
+            }
+        }
+        
+        function appendMoreRows(numRows) { generateLedgerRows(numRows); }
+
+        function handleStrikethrough(cell) { if(!cell || cell.innerHTML.trim() === '') return; let count = parseInt(cell.dataset.clickCount || 0) + 1; cell.dataset.clickCount = count; if (count === 3) { cell.classList.toggle('strikethrough'); cell.dataset.clickCount = 0; } setTimeout(() => { if (cell.dataset.clickCount != 0) cell.dataset.clickCount = 0; }, 600); }
+
+        leftLedgerBody.addEventListener('click', (e) => {
+            const cell = e.target.closest('.cell');
+            if (!cell || cell.innerHTML.trim() !== '') { if(cell) handleStrikethrough(cell); return; }
+            if (cell.parentElement.children[0] === cell) { openRokadPopup(leftLedgerBody.children[nextAvailableRow.leftCol1]?.children[0]); }
+            else if (cell.parentElement.children[1] === cell) { openJamaKhatePopup(leftLedgerBody.children[nextAvailableRow.leftCol2]?.children[1]); }
+        });
+        rightLedgerBody.addEventListener('click', (e) => {
+            const cell = e.target.closest('.cell');
+            if (!cell) return;
+            const row = cell.parentElement;
+            const rowIndex = Array.from(row.parentElement.children).indexOf(row);
+            if (cell.innerHTML.trim() !== '') { handleStrikethrough(cell); return; }
+            if (row.children[0] === cell) { openMaalAavatPopup(rightLedgerBody.children[nextAvailableRow.rightCol1]?.children[0]); } 
+            else if (row.children[1] === cell) {
+                if (rowIndex < 15) { openNagadNaamPopup(rightLedgerBody.children[nextAvailableRow.rightCol2]?.children[1]); }
+                else if (rowIndex > 15) { openNagadKharchPopup(rightLedgerBody.children[nextAvailableRow.kharch]?.children[1]); }
+            }
+        });
+
+        function showPopupScreen(screenId, popupElement) { popupElement.querySelectorAll('.popup-screen').forEach(s => s.classList.remove('active')); if(popupElement.querySelector('#' + screenId)) popupElement.querySelector('#' + screenId).classList.add('active'); }
+        
+        function getCurrentTimestamp() {
+            return new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute:'2-digit', hour12: true });
+        }
+
+        function saveRokadEntry() {
+            if (entryPopup.querySelector('#screen-qty-price').classList.contains('active')) { if (!addItemToCart()) return; }
+            if (currentPopupState.cart.length === 0) { alert('No items have been added.'); return; }
+            let finalHTML = '';
+            currentPopupState.cart.forEach((item) => {
+                const pricePerItem = item.total / item.qty; let variantText = item.subItem;
+                if (variantText === 'गोल्ड') variantText = 'g'; if (variantText === 'चोकर') variantText = '';
+                let detailsHTML = `<span class="entry-details">${item.item} ${variantText} ${item.qty} x ${pricePerItem.toFixed(0)}</span>`;
+                if (item.cash > 0 && item.online > 0) { detailsHTML += ` <span class="entry-payment">(<span class="payment-cash">${item.cash}</span>+<span class="payment-online">${item.online} A/c</span>)</span>`; }
+                else if (item.online > 0) { detailsHTML += ` <span class="entry-payment payment-online">A/c</span>`; }
+                finalHTML += `<div class="entry-container"><div class="entry-item"><span class="entry-total">${item.total}</span><div class="entry-details-wrapper">${detailsHTML}</div></div></div>`;
+            });
+            const timestampHTML = `<div class="entry-timestamp hidden-ts">(Saved: ${getCurrentTimestamp()})</div>`;
+            currentPopupState.targetCell.innerHTML = finalHTML + timestampHTML;
+            nextAvailableRow.leftCol1++; closeRokadPopup();
+        }
+        function saveJamaKhateEntry() {
+            const name = jamaNameInput.value.trim(), amount = parseFloat(jamaAmountInput.value) || 0, online = parseFloat(jamaOnlineInput.value) || 0;
+            if (!name || amount <= 0) { alert('Please enter a valid Name and Amount.'); return; }
+            let displayText = `<div>${amount} ${name}`;
+            if (jamaAddressInput.value.trim()) { displayText += ` (${jamaAddressInput.value.trim()})`; }
+            if (online > 0) { displayText += ` A/c`; currentPopupState.targetCell.classList.add('entry-red-text'); } else { currentPopupState.targetCell.classList.remove('entry-red-text'); }
+            displayText += `</div><div class="entry-timestamp hidden-ts">(Saved: ${getCurrentTimestamp()})</div>`;
+            currentPopupState.targetCell.innerHTML = displayText;
+            nextAvailableRow.leftCol2++; closeJamaKhatePopup();
+        }
+        function saveMaalAavatEntry() {
+            const name = maalNameInput.value.trim(), pic = parseFloat(maalPicInput.value) || 0;
+            if (!name || pic <= 0) { alert('Please enter a valid Name and Pic count.'); return; }
+            let line1 = `<span class="serial-number">${nextAvailableRow.rightCol1 + 1}</span> [ ${pic} ] ${name}`;
+            if (maalAddressInput.value.trim()) { line1 += ` (${maalAddressInput.value.trim()})`; }
+            let line2 = `GR- ${parseFloat(maalGrInput.value) || 0}KG NT- ${parseFloat(maalNtInput.value) || 0}KG TOTAL- ${parseFloat(maalTotalInput.value) || 0}KG`;
+            const timestampHTML = `<div class="entry-timestamp hidden-ts">(Saved: ${getCurrentTimestamp()})</div>`;
+            currentPopupState.targetCell.innerHTML = `<div>${line1}</div><div class="maal-aavat-details">${line2}</div>${timestampHTML}`;
+            nextAvailableRow.rightCol1++; closeMaalAavatPopup();
+        }
+        function saveNagadNaamEntry() {
+            const name = nagadNameInput.value.trim(), amount = parseFloat(nagadAmountInput.value) || 0, online = parseFloat(nagadOnlineInput.value) || 0;
+            if (!name || amount <= 0) { alert('Please enter a valid Name and Amount.'); return; }
+            let displayText = `<div>${amount} ${name}`;
+            if (nagadAddressInput.value.trim()) displayText += ` (${nagadAddressInput.value.trim()})`;
+            if (nagadItemSelect.value) displayText += ` - ${nagadItemSelect.value}`;
+            if (online > 0) displayText += ' A/c';
+            if (parseFloat(nagadHomeInput.value) > 0) displayText += ' (H)';
+            if (online > 0) { currentPopupState.targetCell.classList.add('entry-red-text'); } else { currentPopupState.targetCell.classList.remove('entry-red-text'); }
+            displayText += `</div><div class="entry-timestamp hidden-ts">(Saved: ${getCurrentTimestamp()})</div>`;
+            currentPopupState.targetCell.innerHTML = displayText;
+            nextAvailableRow.rightCol2++; closeNagadNaamPopup();
+        }
+        function saveNagadKharchEntry() {
+            const name = kharchNameInput.value.trim(), amount = parseFloat(kharchAmountInput.value) || 0;
+            if (!name || amount <= 0) { alert('Please enter a valid Expense Name and Amount.'); return; }
+            currentPopupState.targetCell.innerHTML = `<div>${amount} ${name}</div><div class="entry-timestamp hidden-ts">(Saved: ${getCurrentTimestamp()})</div>`;
+            nextAvailableRow.kharch++;
+            closeNagadKharchPopup();
+        }
+
+        // --- All other popup functions (UNCHANGED)
+        function openRokadPopup(targetCell) { if(!targetCell) return; currentPopupState = { targetCell, cart: [] }; updateCartPreview(); populateItemSelection(); showPopupScreen('screen-item-select', entryPopup); entryPopup.style.display = 'flex'; }
+        function closeRokadPopup() { entryPopup.style.display = 'none'; }
+        function populateItemSelection() { const container = document.getElementById('item-grid-container'); container.innerHTML = ''; for (const item in itemsData) { const btn = document.createElement('button'); btn.className = 'grid-btn'; btn.textContent = item; btn.onclick = () => selectItem(item); container.appendChild(btn); } }
+        function selectItem(itemName) { currentPopupState.item = itemName; const subItems = itemsData[itemName]; (subItems.length === 1) ? selectSubItem(subItems[0]) : (populateSubItemSelection(subItems), showPopupScreen('screen-subitem-select', entryPopup)); }
+        function populateSubItemSelection(subItems) { const container = document.getElementById('sub-item-grid-container'); container.innerHTML = ''; subItems.forEach(subItem => { const btn = document.createElement('button'); btn.className = 'grid-btn'; btn.textContent = subItem; btn.onclick = () => selectSubItem(subItem); container.appendChild(btn); }); }
+        function selectSubItem(subItemName) { currentPopupState.subItem = subItemName; document.getElementById('selected-item-header').textContent = `${currentPopupState.item} - ${currentPopupState.subItem}`; [qtyInput, pricePerItemInput, cashPaidInput, onlinePaidInput].forEach(input => input.value = ''); totalAmountDisplay.textContent = '0'; showPopupScreen('screen-qty-price', entryPopup); }
+        qtyInput.addEventListener('input', updateRokadTotals); pricePerItemInput.addEventListener('input', updateRokadTotals); cashPaidInput.addEventListener('input', calculateRokadOnlineFromCash); onlinePaidInput.addEventListener('input', calculateRokadCashFromOnline);
+        function updateRokadTotals() { const qty = parseFloat(qtyInput.value) || 0; const price = parseFloat(pricePerItemInput.value) || 0; const total = qty * price; totalAmountDisplay.textContent = total.toFixed(0); cashPaidInput.value = total.toFixed(0); onlinePaidInput.value = 0; }
+        function calculateRokadOnlineFromCash() { const total = parseFloat(totalAmountDisplay.textContent) || 0; const cash = parseFloat(cashPaidInput.value) || 0; onlinePaidInput.value = (total - cash).toFixed(0); }
+        function calculateRokadCashFromOnline() { const total = parseFloat(totalAmountDisplay.textContent) || 0; const online = parseFloat(onlinePaidInput.value) || 0; cashPaidInput.value = (total - online).toFixed(0); }
+        function addItemToCart() { const qty = parseFloat(qtyInput.value) || 0, price = parseFloat(pricePerItemInput.value) || 0; if (qty <= 0 || price <= 0) { alert('Please enter valid Quantity and Price.'); return false; } const total = parseFloat(totalAmountDisplay.textContent) || 0, cash = parseFloat(cashPaidInput.value) || 0, online = parseFloat(onlinePaidInput.value) || 0; if (Math.abs((cash + online) - total) > 0.01) { alert('Cash and Online payments must add up to the Total Amount.'); return false; } currentPopupState.cart.push({ item: currentPopupState.item, subItem: currentPopupState.subItem, qty, total, cash, online }); return true; }
+        document.getElementById('popup-add-btn').addEventListener('click', () => { if (addItemToCart()) { updateCartPreview(); populateItemSelection(); showPopupScreen('screen-item-select', entryPopup); } });
+        document.getElementById('popup-save-btn').addEventListener('click', saveRokadEntry);
+        function updateCartPreview(){ const preview = document.getElementById('cart-preview'); let previewHTML = '<b>Current Entry:</b>'; if (currentPopupState.cart.length === 0) { preview.innerHTML = previewHTML + ' (खाली)'; } else { let itemsHTML = ''; currentPopupState.cart.forEach(item => { let itemText = `• ${item.item} ${item.subItem} (Qty: ${item.qty}) = ${item.total}`; itemsHTML += `<div>${itemText}</div>`; }); preview.innerHTML = previewHTML + itemsHTML; } }
+        document.getElementById('popup-cancel-btn').addEventListener('click', closeRokadPopup);
+        function openJamaKhatePopup(targetCell) { if(!targetCell) return; currentPopupState.targetCell = targetCell; [jamaNameInput, jamaAddressInput, jamaAmountInput, jamaCashInput, jamaOnlineInput].forEach(i => i.value=''); jamaKhatePopup.style.display = 'flex'; }
+        function closeJamaKhatePopup() { jamaKhatePopup.style.display = 'none'; }
+        document.getElementById('jama-popup-cancel-btn').addEventListener('click', closeJamaKhatePopup);
+        document.getElementById('jama-popup-save-btn').addEventListener('click', saveJamaKhateEntry);
+        jamaAmountInput.addEventListener('input', () => { jamaCashInput.value = jamaAmountInput.value; jamaOnlineInput.value = 0; });
+        jamaCashInput.addEventListener('input', () => { jamaOnlineInput.value = (parseFloat(jamaAmountInput.value) || 0) - (parseFloat(jamaCashInput.value) || 0); });
+        jamaOnlineInput.addEventListener('input', () => { jamaCashInput.value = (parseFloat(jamaAmountInput.value) || 0) - (parseFloat(jamaOnlineInput.value) || 0); });
+        function openMaalAavatPopup(targetCell) { if(!targetCell) return; currentPopupState.targetCell = targetCell; [maalNameInput, maalAddressInput, maalPicInput, maalGrInput, maalNtInput, maalTotalInput].forEach(i => i.value = ''); maalAavatPopup.style.display = 'flex'; }
+        function closeMaalAavatPopup() { maalAavatPopup.style.display = 'none'; }
+        document.getElementById('maal-popup-cancel-btn').addEventListener('click', closeMaalAavatPopup);
+        document.getElementById('maal-popup-save-btn').addEventListener('click', saveMaalAavatEntry);
+        function openNagadNaamPopup(targetCell) { if(!targetCell) return; currentPopupState.targetCell = targetCell; [nagadNameInput, nagadAddressInput, nagadAmountInput, nagadCashInput, nagadOnlineInput, nagadHomeInput, nagadItemSelect].forEach(i => i.value=''); nagadNaamPopup.style.display = 'flex'; }
+        function closeNagadNaamPopup() { nagadNaamPopup.style.display = 'none'; }
+        document.getElementById('nagad-popup-cancel-btn').addEventListener('click', closeNagadNaamPopup);
+        document.getElementById('nagad-popup-save-btn').addEventListener('click', saveNagadNaamEntry);
+        nagadAmountInput.addEventListener('input', () => { nagadCashInput.value = nagadAmountInput.value; nagadOnlineInput.value = 0; nagadHomeInput.value = 0; });
+        function updateNagadPayments() { const total = parseFloat(nagadAmountInput.value) || 0, online = parseFloat(nagadOnlineInput.value) || 0, home = parseFloat(nagadHomeInput.value) || 0; const cash = total - online - home; if (document.activeElement !== nagadCashInput) nagadCashInput.value = cash.toFixed(0); }
+        nagadCashInput.addEventListener('input', ()=>{ const total = parseFloat(nagadAmountInput.value) || 0, cash = parseFloat(nagadCashInput.value) || 0, home = parseFloat(nagadHomeInput.value) || 0; const newOnline = total - cash - home; if (document.activeElement !== nagadOnlineInput) nagadOnlineInput.value = newOnline.toFixed(0);});
+        nagadOnlineInput.addEventListener('input', updateNagadPayments);
+        nagadHomeInput.addEventListener('input', updateNagadPayments);
+        function openNagadKharchPopup(targetCell) { if (!targetCell) return; currentPopupState.targetCell = targetCell; kharchNameInput.value = ''; kharchAmountInput.value = ''; nagadKharchPopup.style.display = 'flex'; }
+        function closeNagadKharchPopup() { nagadKharchPopup.style.display = 'none'; }
+        document.getElementById('kharch-popup-cancel-btn').addEventListener('click', closeNagadKharchPopup);
+        document.getElementById('kharch-popup-save-btn').addEventListener('click', saveNagadKharchEntry);
+
+        // --- TOTAL BUTTON CLICK HANDLER (SINGLE & TRIPLE) ---
+        let clickCount = 0;
+        let clickTimer = null;
+        totalBtn.addEventListener('click', () => {
+            clickCount++;
+            if (clickCount === 1) {
+                clickTimer = setTimeout(() => {
+                    if (totalViewOverlay.style.display === 'flex') {
+                        totalViewOverlay.style.display = 'none';
+                        totalBtn.textContent = 'TOTAL';
+                    } else {
+                        calculateAndShowTotals();
+                        totalViewOverlay.style.display = 'flex';
+                        totalBtn.textContent = 'BACK';
+                    }
+                    clickCount = 0;
+                }, 400);
+            } else if (clickCount === 3) {
+                clearTimeout(clickTimer);
+                toggleAllTimestamps();
+                clickCount = 0;
+            }
+        });
+
+        function toggleAllTimestamps() {
+            const timestamps = document.querySelectorAll('.entry-timestamp');
+            if (timestamps.length === 0) return;
+            const isHidden = timestamps[0].classList.contains('hidden-ts');
+            timestamps.forEach(ts => {
+                if (isHidden) {
+                    ts.classList.remove('hidden-ts');
+                } else {
+                    ts.classList.add('hidden-ts');
+                }
+            });
+        }
+        
+        function calculateAndShowTotals() {
+            let rokadTotal = 0, rokadAcTotal = 0, jamaGrossTotal = 0, jamaAcTotal = 0, nagadNaamCashTotal = 0, nagadKharchTotal = 0;
+            leftLedgerBody.querySelectorAll('.row .cell:first-child').forEach(cell => {
+                if (cell.classList.contains('strikethrough') || cell.innerHTML.trim() === '') return;
+                cell.querySelectorAll('.entry-container').forEach(entry => {
+                    const totalEl = entry.querySelector('.entry-total');
+                    const onlineEl = entry.querySelector('.payment-online');
+                    const entryTotal = parseFloat(totalEl.textContent) || 0;
+                    rokadTotal += entryTotal;
+                    if (onlineEl) { if (onlineEl.textContent === 'A/c') { rokadAcTotal += entryTotal; } else { rokadAcTotal += parseFloat(onlineEl.textContent) || 0; } }
+                });
+            });
+            leftLedgerBody.querySelectorAll('.row .cell:last-child').forEach(cell => {
+                if (cell.classList.contains('strikethrough') || cell.innerHTML.trim() === '') return;
+                const text = cell.querySelector('div:first-child')?.textContent || cell.textContent;
+                const amount = parseFloat(text) || 0;
+                jamaGrossTotal += amount; if (text.includes(' A/c')) { jamaAcTotal += amount; }
+            });
+            const rightColCells = rightLedgerBody.querySelectorAll('.row .cell:last-child');
+            rightColCells.forEach((cell, index) => {
+                if (cell.classList.contains('strikethrough') || cell.innerHTML.trim() === '') return;
+                const text = cell.querySelector('div:first-child')?.textContent || cell.textContent;
+                if (index < 15) { if (!text.includes('A/c') && !text.includes('(H)') && !text.includes('-')) { nagadNaamCashTotal += parseFloat(text) || 0; }
+                } else if (index > 15) { nagadKharchTotal += parseFloat(text) || 0; }
+            });
+
+            const rokadFinal = rokadTotal - rokadAcTotal;
+            const jamaFinal = jamaGrossTotal - jamaAcTotal;
+            const subTotal1 = rokadFinal + jamaFinal;
+            const subTotal2 = subTotal1 + nagadNaamCashTotal;
+            const grandTotal = subTotal2 + nagadKharchTotal;
+
+            calculationContainer.innerHTML = `
+                <div class="calculation-step"><span>${rokadTotal}</span><span class="label">रोकड</span></div>
+                <div class="calculation-step"><span class="op">-</span><span>${rokadAcTotal}</span><span class="label">रोकड A/c</span></div>
+                <div class="calculation-line"></div>
+                <div class="calculation-result subtotal"><span class="op">=</span><span>${rokadFinal}</span></div>
+                <div class="calculation-step"><span class="op">+</span><span>${jamaGrossTotal}</span><span class="label">जमा खाते</span></div>
+                <div class="calculation-step"><span class="op">-</span><span>${jamaAcTotal}</span><span class="label">जमा खाते A/c</span></div>
+                <div class="calculation-line"></div>
+                <div class="calculation-result subtotal"><span class="op">=</span><span>${subTotal1}</span></div>
+                <div class="calculation-step"><span class="op">+</span><span>${nagadNaamCashTotal}</span><span class="label">नगद नाम (कैश)</span></div>
+                <div class="calculation-line"></div>
+                <div class="calculation-result subtotal"><span class="op">=</span><span>${subTotal2}</span></div>
+                <div class="calculation-step"><span class="op">+</span><span>${nagadKharchTotal}</span><span class="label">नगद खर्च</span></div>
+                <div class="calculation-line"></div>
+                <div class="calculation-result grandtotal"><span class="op">=</span><span>${grandTotal}</span></div>
+            `;
+        }
+    </script>
+</body>
+</html>
